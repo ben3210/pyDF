@@ -1,0 +1,113 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'createpdf/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'createpdf/logo.png' %}">
+    <title>pyDF</title>
+</head>
+<body>
+
+<nav class="sticky">
+    <a href="" style="text-decoration: none; color:white">
+        <div class="brand">
+            <img src="{% static 'createpdf/logo.png' %}" class="logo" alt="">
+            pyDF
+        </div></a>
+    <div class="nav-right">{{quote}}</div>
+</nav>
+
+<div class="container">
+    <h1>Create Your eBook</h1>
+
+    {% if message %}
+    <div class="success">{{message}}</div>
+    {% endif %}
+
+    <div class="card mt-4 shadow-sm" style="border-radius: 10px;">
+        <div class="card-body">
+            <form action="{% url 'upload-files' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+    
+                <h5 class="mb-3">eBook Details</h5>
+    
+                <div class="row">
+                    <!-- Book Title -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Book Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Enter book title" value="{{ form.title.value|default_if_none:'' }}" required>
+                    </div>
+    
+                    <!-- Author -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Author Name</label>
+                        <input type="text" name="author" class="form-control" placeholder="Enter author name" value="{{ form.author.value|default_if_none:'' }}" required>
+                    </div>
+    
+                    <!-- Files Upload -->
+                    <div class="col-12 mb-3">
+                        <label class="form-label">Upload Document Files</label>
+
+                        {% if success %}
+                            <input type="file" name="files" class="form-control"  multiple >
+                        {% else %}
+                            <input type="file" name="files" class="form-control"  multiple required>
+                        {% endif %}
+
+                        <small class="text-muted">Upload one or multiple files</small>
+                    </div>
+                </div>
+                
+                {% if pdf_url %}
+                    <div class="alert alert-success" role="alert">
+                        {{ files_count }} file(s) uploaded successfully! <a href="" class="alert-link">Reset</a>
+                    </div>
+                {% else %}
+                    {%if error %}
+                        <div class="alert alert-danger" role="alert">
+                            {{error}} <a href="" class="alert-link">Reset</a>
+                        </div>
+                    {% endif %}
+                    <button  type="submit" class="btn btn-primary mt-2 w-100" style="border-radius: 8px;">
+                        Generate eBook PDF
+                    </button>
+                {% endif %}
+            </form>
+
+            {% if files_count %}
+                <a href="downloadfile">
+                    <button  class="btn btn-success mt-2 w-100" style="border-radius: 8px;">
+                        Download eBook PDF
+                    </button>
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+    
+</div>
+
+<div class="loading-overlay" id="loadingScreen" role="alert" aria-live="assertive">
+    <div class="spinner"></div>
+    <p style="margin-top:12px; font-size:1rem; color:#0a2440">Generating your eBook, please wait...</p>
+</div>
+
+<footer>
+    © 2025 pyDF | All rights reserved.
+</footer>
+
+<script>
+    const form = document.querySelector("form");
+    const loadingScreen = document.getElementById("loadingScreen");
+
+    form.addEventListener("submit", () => {
+        loadingScreen.style.display = "flex";
+    });
+</script>
+
+</body>
+</html>
